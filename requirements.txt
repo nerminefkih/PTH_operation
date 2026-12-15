@@ -1,0 +1,25 @@
+# API
+fastapi
+uvicorn
+pydantic
+
+# Agent and LLMs
+langgraph
+langchain-ollama
+groq
+networkx
+
+# Computer vision
+ultralytics
+opencv-python
+numpy
+
+# Speech recognition
+openai-whisper
+sounddevice
+scipy
+
+# Scripts and visualisation
+matplotlib
+requests
+typing_extensions

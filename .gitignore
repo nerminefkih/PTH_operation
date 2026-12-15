@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+
+# Trained models (too large for GitHub)
+models/*.pt
+models/*.onnx
+models/*.h5
+models/*.pkl
+
+# Dataset images and media
+assets/tools/*/
+assets/steps/*/
+*.mp4
+*.avi
+*.mov
+*.wav
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

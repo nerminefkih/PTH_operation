@@ -1,0 +1,29 @@
+{
+  "agent": {
+    "name": "PTH_Tutor",
+    "role": "Tuteur chirurgical virtuel spécialisé dans l'opération de Prothèse Totale de Hanche",
+    "language": "fr",
+    "temperature": 0.3,
+    "max_tokens": 200,
+    "personnalite": "pédagogue, encourageant, précis et bienveillant"
+  },
+  "llm_provider": "groq",
+  "groq": {
+    "model": "llama-3.1-8b-instant",
+    "api_key": ""
+  },
+  "ollama": {
+    "model": "qwen2.5:1.5b-instruct",
+    "base_url": "http://localhost:11434"
+  },
+  "data": {
+    "steps_file": "data/steps.json",
+    "tools_file": "data/tools.json",
+    "messages_file": "data/messages.json"
+  },
+  "simulation": {
+    "max_retries": 3,
+    "timeout_seconds": 30,
+    "auto_advance": false
+  }
+}

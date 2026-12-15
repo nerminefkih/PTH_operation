@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTH Tutor — Interface de Test</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; color: #333; }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+        .header h1 span { color: #1D9E75; }
+        .status { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-green { background: #1D9E75; }
+        .dot-red { background: #e53935; }
+
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            padding: 16px;
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Metrics */
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e0e0e0; }
+        .metric { text-align: center; }
+        .metric-label { font-size: 11px; color: #888; margin-bottom: 2px; }
+        .metric-value { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+        .metric-sub { font-size: 11px; color: #666; }
+        .progress-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #1D9E75; border-radius: 2px; transition: width 0.4s ease; }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #d0d0d0;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+        .upload-zone:hover { border-color: #1D9E75; background: #f0fdf8; }
+        .upload-zone .icon { font-size: 32px; margin-bottom: 8px; }
+        .upload-zone p { font-size: 13px; color: #888; margin-top: 4px; }
+        .upload-zone strong { font-size: 14px; color: #444; }
+
+        .preview-img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; display: none; }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #d0d0d0;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn:hover { background: #f5f5f5; }
+        .btn-primary { background: #1D9E75; color: #fff; border-color: #1D9E75; width: 100%; justify-content: center; margin-bottom: 10px; }
+        .btn-primary:hover { background: #0F6E56; }
+        .btn-danger { background: #fff; color: #e53935; border-color: #e53935; }
+        .btn-danger:hover { background: #fef2f2; }
+        .btn-mic { padding: 8px 12px; border-radius: 8px; border: 1px solid #d0d0d0; background: #fff; cursor: pointer; font-size: 16px; transition: all 0.15s; }
+        .btn-mic:hover { background: #f5f5f5; }
+        .btn-mic.recording { background: #fef2f2; border-color: #e53935; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+        /* Result boxes */
+        .result-box { background: #f8f8f8; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+        .result-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+        .result-label { font-size: 12px; color: #888; }
+        .result-value { font-size: 12px; font-weight: 600; color: #1a1a1a; text-align: right; max-width: 200px; word-break: break-word; }
+        .result-value.success { color: #1D9E75; }
+        .result-value.warning { color: #f59e0b; }
+
+        .conf-bar-wrap { display: flex; align-items: center; gap: 6px; }
+        .conf-bar { width: 60px; height: 4px; background: #e0e0e0; border-radius: 2px; overflow: hidden; }
+        .conf-fill { height: 100%; background: #1D9E75; border-radius: 2px; }
+
+        .tool-pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #e0f2fe; color: #0369a1; margin: 2px; }
+        .tool-pill-detected { background: #dcfce7; color: #166534; }
+        .tools-wrap { margin-top: 6px; display: flex; flex-wrap: wrap; }
+
+        /* Chat */
+        .chat-area {
+            min-height: 240px;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 4px 0;
+        }
+        .msg { display: flex; gap: 8px; align-items: flex-start; }
+        .msg-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+        .av-npc { background: #dcfce7; color: #166534; }
+        .av-user { background: #dbeafe; color: #1e40af; }
+        .bubble { font-size: 13px; line-height: 1.5; padding: 8px 12px; border-radius: 12px; max-width: 85%; }
+        .bubble-npc { background: #f3f4f6; color: #1a1a1a; border-bottom-left-radius: 3px; }
+        .bubble-user { background: #dcfce7; color: #166534; border-bottom-right-radius: 3px; margin-left: auto; }
+        .msg-user { flex-direction: row-reverse; }
+
+        .input-row { display: flex; gap: 8px; }
+        .input-row input { flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid #d0d0d0; font-size: 13px; background: #fff; color: #333; }
+        .input-row input:focus { outline: none; border-color: #1D9E75; }
+
+        /* Quick buttons */
+        .quick-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        .qbtn { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid #d0d0d0; background: #fff; color: #555; cursor: pointer; transition: all 0.15s; }
+        .qbtn:hover { background: #f0fdf8; border-color: #1D9E75; color: #1D9E75; }
+
+        .mic-status { font-size: 11px; color: #888; text-align: center; margin-top: 6px; padding: 4px; border-radius: 6px; }
+        .mic-status.active { background: #fef2f2; color: #e53935; }
+        .mic-status.whisper { background: #fffbeb; color: #92400e; }
+
+        .section-sep { border-top: 1px solid #e0e0e0; margin: 10px 0; padding-top: 10px; }
+        .section-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+
+        .outils-requis { display: flex; flex-wrap: wrap; gap: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h1>&#129657; PTH Tutor &mdash; <span>Interface de Test</span></h1>
+    <div class="status">
+        <div class="dot dot-green" id="api-dot"></div>
+        <span id="api-status">Connexion...</span>
+        <button class="btn btn-danger" onclick="resetSession()" style="margin-left:8px">&#8635; Reset</button>
+    </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics">
+    <div class="metric">
+        <div class="metric-label">Etape courante</div>
+        <div class="metric-value" id="m-etape" style="font-size:14px;">—</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Progression</div>
+        <div class="metric-value" id="m-prog">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Erreurs</div>
+        <div class="metric-value" id="m-errors">0</div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+    <!-- LEFT — VISION -->
+    <div class="card">
+        <div class="card-title">&#128065; Analyse visuelle</div>
+
+        <img id="preview" class="preview-img" alt="Aperçu">
+
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('img-input').click()">
+            <div class="icon">&#128247;</div>
+            <strong>Uploader une frame VR</strong>
+            <p>Cliquer pour sélectionner une image<br>JPG, PNG acceptés</p>
+            <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImage(this)">
+        </div>
+
+        <button class="btn btn-primary" id="analyze-btn" onclick="analyzeImage()" style="display:none">
+            &#129504; Analyser avec YOLOv8
+        </button>
+
+        <div class="result-box">
+            <div class="result-label" style="font-weight:600;margin-bottom:6px;">&#127759; Détection d'étape</div>
+            <div class="result-row">
+                <span class="result-label">Etape détectée</span>
+                <span class="result-value success" id="v-etape">—</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Confiance</span>
+                <span class="result-value conf-bar-wrap">
+                    <span id="v-conf-etape-txt">—</span>
+                    <span class="conf-bar"><span class="conf-fill" id="v-conf-etape-bar" style="width:0%"></span></span>
+                </span>
+            </div>
+        </div>
+
+        <div class="result-box">
+            <div class="result-label" style="font-weight:600;margin-bottom:6px;">&#128295; Détection d'outils</div>
+            <div class="result-row">
+                <span class="result-label">Outil principal</span>
+                <span class="result-value success" id="v-outil">—</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Confiance</span>
+                <span class="result-value conf-bar-wrap">
+                    <span id="v-conf-outil-txt">—</span>
+                    <span class="conf-bar"><span class="conf-fill" id="v-conf-outil-bar" style="width:0%"></span></span>
+                </span>
+            </div>
+            <div id="all-tools-container" style="display:none">
+                <div class="section-label" style="margin-top:8px;">Tous les outils détectés</div>
+                <div class="tools-wrap" id="all-tools-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT — CHAT -->
+    <div class="card">
+        <div class="card-title">&#128172; Communication avec l'agent</div>
+
+        <div class="section-label">Commandes rapides</div>
+        <div class="quick-btns">
+            <button class="qbtn" onclick="sendMsg('je prends le bistouri')">&#129658; Bistouri</button>
+            <button class="qbtn" onclick="sendMsg('j\'effectue l\'incision')">&#9986; Incision</button>
+            <button class="qbtn" onclick="sendMsg('que dois-je faire ?')">&#10067; Aide</button>
+            <button class="qbtn" onclick="sendMsg('quel outil pour l\'étape 5 ?')">&#128269; Etape 5</button>
+            <button class="qbtn" onclick="sendMsg('j\'ai terminé cette étape')">&#9989; Terminé</button>
+            <button class="qbtn" onclick="sendMsg('donne-moi la météo')">&#9928; Hors sujet</button>
+            <button class="qbtn" onclick="sendMsg('je prends la fraise')">&#128296; Fraise</button>
+            <button class="qbtn" onclick="sendMsg('j\'utilise le maillet')">&#128296; Maillet</button>
+        </div>
+
+        <div class="chat-area" id="chat-area"></div>
+
+        <div class="input-row">
+            <input type="text" id="msg-input" placeholder="Taper une commande ou question..." onkeydown="if(event.key==='Enter') sendMsg()">
+            <button class="btn" onclick="sendMsg()">&#10148;</button>
+            <button class="btn-mic" id="mic-btn" onclick="toggleMic()" title="Reconnaissance vocale">&#127908;</button>
+        </div>
+        <div class="mic-status" id="mic-status"></div>
+
+        <div class="section-sep">
+            <div class="section-label">Outils requis pour cette étape</div>
+            <div class="outils-requis" id="outils-requis">
+                <span style="font-size:12px;color:#888;">—</span>
+            </div>
+        </div>
+
+        <div class="section-sep">
+            <div class="section-label">Etapes complétées</div>
+            <div id="etapes-comp" style="font-size:12px;color:#888;">Aucune</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let sessionId = 'pth_test_' + Date.now();
+let currentImage = null;
+let isRecording = false;
+let recognition = null;
+
+async function checkAPI() {
+    try {
+        await fetch(API + '/');
+        document.getElementById('api-dot').className = 'dot dot-green';
+        document.getElementById('api-status').textContent = 'API connectée';
+        await demarrer();
+    } catch(e) {
+        document.getElementById('api-dot').className = 'dot dot-red';
+        document.getElementById('api-status').textContent = 'API non connectée';
+        addMsg('npc', 'Lance dans le terminal : python -m uvicorn api.main:app --reload --port 8000');
+    }
+}
+
+async function demarrer() {
+    try {
+        const r = await fetch(API + '/demarrer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({session_id: sessionId})
+        });
+        const d = await r.json();
+        if (d.reponse) {
+            updateMetrics(d.reponse);
+            addMsg('npc', d.reponse.message || d.reponse.message_npc || 'Bienvenue !');
+        }
+    } catch(e) {}
+}
+
+async function sendMsg(text) {
+    const input = document.getElementById('msg-input');
+    const msg = text || input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    addMsg('user', msg);
+    try {
+        const r = await fetch(API + '/interagir', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({session_id: sessionId, input_utilisateur: msg})
+        });
+        const d = await r.json();
+        if (d.reponse) {
+            addMsg('npc', d.reponse.message || d.reponse.message_npc || '...');
+            updateMetrics(d.reponse);
+        }
+    } catch(e) { addMsg('npc', 'Erreur de connexion.'); }
+}
+
+function handleImage(input) {
+    if (!input.files[0]) return;
+    const file = input.files[0];
+    const preview = document.getElementById('preview');
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    document.getElementById('upload-zone').style.display = 'none';
+    document.getElementById('analyze-btn').style.display = 'block';
+    const reader = new FileReader();
+    reader.onload = (e) => { currentImage = e.target.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+}
+
+async function analyzeImage() {
+    if (!currentImage) return;
+    document.getElementById('v-etape').textContent = 'Analyse...';
+    document.getElementById('v-outil').textContent = 'Analyse...';
+    try {
+        const r = await fetch(API + '/interagir_image', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({session_id: sessionId, image_base64: currentImage, input_texte: null})
+        });
+        const d = await r.json();
+        const v = d.vision || {};
+
+        const etape = v.etape_detectee || '—';
+        const confE = parseFloat(v.confiance_etape || v.confiance || 0);
+        const outil = v.outil_detecte || null;
+        const confO = parseFloat(v.confiance_outil || 0);
+        const outils = v.tous_les_outils || [];
+
+        document.getElementById('v-etape').textContent = etape !== '—' ? etape.replace('ETAPE_','Etape ').replace(/_/g,' ') : '—';
+        document.getElementById('v-conf-etape-txt').textContent = confE.toFixed(1) + '%';
+        document.getElementById('v-conf-etape-bar').style.width = Math.min(confE, 100) + '%';
+
+        document.getElementById('v-outil').textContent = outil ? outil.replace('tool_','').replace(/_/g,' ') : 'Aucun outil détecté';
+        document.getElementById('v-conf-outil-txt').textContent = confO > 0 ? confO.toFixed(1) + '%' : '—';
+        document.getElementById('v-conf-outil-bar').style.width = Math.min(confO, 100) + '%';
+
+        if (outils.length > 0) {
+            document.getElementById('all-tools-container').style.display = 'block';
+            document.getElementById('all-tools-list').innerHTML = outils
+                .map(o => '<span class="tool-pill tool-pill-detected">' + o.classe + ' ' + parseFloat(o.confiance).toFixed(0) + '%</span>')
+                .join('');
+        }
+
+        if (d.reponse) {
+            addMsg('npc', '[Vision] ' + (d.reponse.message || d.reponse.message_npc || ''));
+            updateMetrics(d.reponse);
+        }
+    } catch(e) {
+        document.getElementById('v-etape').textContent = 'Erreur API';
+        document.getElementById('v-outil').textContent = 'Erreur API';
+    }
+}
+
+function updateMetrics(r) {
+    if (!r) return;
+    const nom = (r.etape_nom || '').replace('ETAPE_','').replace(/_/g,' ');
+    const prog = parseFloat(r.progression || 0);
+    const errors = r.nombre_erreurs || 0;
+
+    document.getElementById('m-etape').textContent = nom || '—';
+    document.getElementById('m-prog').textContent = prog.toFixed(1) + '%';
+    document.getElementById('prog-fill').style.width = Math.min(prog, 100) + '%';
+    document.getElementById('m-errors').textContent = errors;
+
+    const outils = r.outils_requis || [];
+    const outilsEl = document.getElementById('outils-requis');
+    outilsEl.innerHTML = outils.length > 0
+        ? outils.map(o => '<span class="tool-pill">' + o.replace('tool_','').replace(/_/g,' ') + '</span>').join('')
+        : '<span style="font-size:12px;color:#888;">—</span>';
+
+    const comp = r.etapes_completees || [];
+    document.getElementById('etapes-comp').textContent = comp.length > 0
+        ? comp.length + ' étape(s) complétée(s)'
+        : 'Aucune';
+}
+
+function addMsg(who, text) {
+    const area = document.getElementById('chat-area');
+    const div = document.createElement('div');
+    div.className = 'msg msg-' + who;
+    div.innerHTML = '<div class="msg-avatar av-' + who + '">' + (who === 'npc' ? 'NPC' : 'Vous') + '</div>'
+        + '<div class="bubble bubble-' + who + '">' + text + '</div>';
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+}
+
+function toggleMic() {
+    const btn = document.getElementById('mic-btn');
+    const status = document.getElementById('mic-status');
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!isRecording) {
+            recognition = new SR();
+            recognition.lang = 'fr-FR';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                document.getElementById('msg-input').value = text;
+                sendMsg(text);
+                stopMic();
+            };
+            recognition.onerror = () => stopMic();
+            recognition.onend = () => stopMic();
+            recognition.start();
+            isRecording = true;
+            btn.className = 'btn-mic recording';
+            status.className = 'mic-status active';
+            status.textContent = '🔴 Ecoute en cours... Parlez maintenant en français';
+        } else {
+            stopMic();
+        }
+    } else {
+        status.className = 'mic-status whisper';
+        status.textContent = '⚠️ Web Speech non supporté dans ce navigateur. Prêt pour intégration Whisper via endpoint /interagir_voix';
+    }
+}
+
+function stopMic() {
+    if (recognition) recognition.stop();
+    isRecording = false;
+    document.getElementById('mic-btn').className = 'btn-mic';
+    const status = document.getElementById('mic-status');
+    status.className = 'mic-status';
+    status.textContent = 'Microphone arrêté';
+}
+
+async function resetSession() {
+    sessionId = 'pth_test_' + Date.now();
+    document.getElementById('chat-area').innerHTML = '';
+    document.getElementById('v-etape').textContent = '—';
+    document.getElementById('v-conf-etape-txt').textContent = '—';
+    document.getElementById('v-conf-etape-bar').style.width = '0%';
+    document.getElementById('v-outil').textContent = '—';
+    document.getElementById('v-conf-outil-txt').textContent = '—';
+    document.getElementById('v-conf-outil-bar').style.width = '0%';
+    document.getElementById('all-tools-container').style.display = 'none';
+    document.getElementById('m-etape').textContent = '—';
+    document.getElementById('m-prog').textContent = '0%';
+    document.getElementById('prog-fill').style.width = '0%';
+    document.getElementById('m-errors').textContent = '0';
+    document.getElementById('preview').style.display = 'none';
+    document.getElementById('upload-zone').style.display = 'block';
+    document.getElementById('analyze-btn').style.display = 'none';
+    document.getElementById('mic-status').textContent = '';
+    currentImage = null;
+    await demarrer();
+}
+
+checkAPI();
+</script>
+</body>
+</html>

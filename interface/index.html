@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTH Tutor — Interface de Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">
+    <h1>&#129657; PTH Tutor &mdash; <span class="accent">Interface de Test</span></h1>
+    <div class="header-right">
+        <div class="status">
+            <div class="dot dot-red" id="api-dot"></div>
+            <span id="api-status">Connexion...</span>
+        </div>
+        <button class="btn btn-reset" onclick="resetSession()">&#8635; Reset</button>
+    </div>
+</div>
+
+<div class="metrics-bar">
+    <div class="metric">
+        <div class="metric-label">Etape courante</div>
+        <div class="metric-value" id="m-etape">—</div>
+        <div class="metric-sub" id="m-etape-nom"></div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Progression</div>
+        <div class="metric-value" id="m-prog">0%</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="prog-fill"
+                 style="width:0%"></div>
+        </div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Erreurs</div>
+        <div class="metric-value" id="m-errors">0</div>
+    </div>
+    <div class="metric">
+        <div class="metric-label">Etapes complétées</div>
+        <div class="metric-value" id="m-comp">0</div>
+        <div class="metric-sub">sur 22</div>
+    </div>
+</div>
+
+<div class="main">
+
+    <div class="card">
+        <div class="card-title">&#128065; Analyse visuelle — YOLOv8</div>
+
+        <img id="preview" class="preview-img" alt="Frame VR uploadée">
+
+        <div class="upload-zone" id="upload-zone"
+             onclick="document.getElementById('img-input').click()">
+            <span class="upload-icon">&#128247;</span>
+            <strong>Uploader une frame VR</strong>
+            <p>Cliquer pour sélectionner une image<br>
+               JPG, PNG, JPEG acceptés</p>
+            <input type="file" id="img-input" accept="image/*"
+                   style="display:none"
+                   onchange="handleImage(this)">
+        </div>
+
+        <button class="btn btn-primary" id="analyze-btn"
+                onclick="analyzeImage()" style="display:none">
+            &#129504; Analyser avec YOLOv8
+        </button>
+
+        <button class="btn" onclick="changeImage()"
+                id="change-btn"
+                style="display:none;margin-bottom:10px;width:100%;">
+            &#128247; Changer l'image
+        </button>
+
+        <div class="result-box">
+            <div class="result-box-title">
+                &#127759; Détection d'étape chirurgicale
+            </div>
+            <div class="result-row">
+                <span class="result-label">Etape détectée</span>
+                <span class="result-value success" id="v-etape">—</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Confiance</span>
+                <span class="result-value conf-bar-wrap">
+                    <span id="v-conf-etape-txt">—</span>
+                    <span class="conf-bar">
+                        <span class="conf-fill"
+                              id="v-conf-etape-bar"
+                              style="width:0%"></span>
+                    </span>
+                </span>
+            </div>
+        </div>
+
+        <div class="result-box" style="display:none">
+            <div class="result-box-title">
+                &#128295; Détection d'outils chirurgicaux
+            </div>
+            <div class="result-row">
+                <span class="result-label">Outil principal</span>
+                <span class="result-value success" id="v-outil">—</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Confiance</span>
+                <span class="result-value conf-bar-wrap">
+                    <span id="v-conf-outil-txt">—</span>
+                    <span class="conf-bar">
+                        <span class="conf-fill"
+                              id="v-conf-outil-bar"
+                              style="width:0%"></span>
+                    </span>
+                </span>
+            </div>
+            <div id="all-tools-container"
+                 style="display:none;margin-top:8px;">
+                <div class="result-label"
+                     style="margin-bottom:5px;">
+                    Tous les outils détectés
+                </div>
+                <div class="tools-wrap" id="all-tools-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            &#128172; Communication avec l'agent PTH
+        </div>
+
+        <div style="font-size:11px;color:#999;font-weight:600;
+                    text-transform:uppercase;letter-spacing:0.05em;
+                    margin-bottom:6px;">
+            Commandes rapides
+        </div>
+
+        <div class="quick-btns">
+            <button class="qbtn"
+                onclick="sendMsg('je prends le bistouri')">
+                &#129658; Bistouri
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('j\'effectue l\'incision')">
+                &#9986; Incision
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('que dois-je faire maintenant ?')">
+                &#10067; Aide
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('quel outil pour l\'étape 5 ?')">
+                &#128269; Etape 5
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('j\'ai terminé cette étape')">
+                &#9989; Terminé
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('je prends la fraise acétabulaire')">
+                &#128296; Fraise
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('j\'utilise le maillet')">
+                &#128296; Maillet
+            </button>
+            <button class="qbtn"
+                onclick="sendMsg('donne-moi la météo')">
+                &#9928; Hors sujet
+            </button>
+        </div>
+
+        <!-- ── Bouton Score Final bien visible ─────────── -->
+        <button onclick="forcerScoreFinal()"
+            style="width:100%;margin:8px 0 10px 0;
+                   padding:9px;border-radius:8px;
+                   border:none;background:#1D9E75;
+                   color:white;font-size:13px;
+                   font-weight:600;cursor:pointer;
+                   font-family:'Segoe UI',sans-serif">
+            &#127942; Voir Score Final
+        </button>
+
+        <div class="chat-area" id="chat-area"></div>
+
+        <div class="input-row">
+            <input type="text" id="msg-input"
+                placeholder="Taper une commande ou question chirurgicale..."
+                onkeydown="if(event.key==='Enter') sendMsg()">
+            <button class="btn btn-send" onclick="sendMsg()"
+                    title="Envoyer">&#10148;</button>
+            <button class="btn-mic" id="mic-btn"
+                    onclick="toggleMic()"
+                    title="Reconnaissance vocale">&#127908;</button>
+        </div>
+        <div class="mic-status" id="mic-status"></div>
+
+        <div class="sep">
+            <div class="sep-label">
+                &#128295; Outils requis pour cette étape
+            </div>
+            <div class="tools-wrap" id="outils-requis">
+                <span style="font-size:12px;color:#999;">—</span>
+            </div>
+        </div>
+
+        <div class="sep">
+            <div class="sep-label">&#9989; Etapes complétées</div>
+            <div id="etapes-comp"
+                 style="font-size:13px;color:#666;">Aucune</div>
+        </div>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
